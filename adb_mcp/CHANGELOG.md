@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.0.0 — 2026-10-21
+
+The server is now [brickproof-adb](https://github.com/st412m/brickproof-adb), a separate package this app installs. The connector path `/private_<token>/mcp`, port 3200, the 18 tool names, the options and the snapshots in `/media/adb-mcp` stay as they were.
+
+Server: brickproof-adb 1.0.0
+
+### Added
+- **Finding devices.** `adb_devices discover=true` finds TV boxes with network debugging on the Home Assistant host's own networks (read from the Supervisor) and says how to connect each; it connects nothing.
+- **Remembered devices.** A device connected with `adb_connect` is connected again at every start, also after an update (in `/data/devices.json`). If the TV got a new address, finding it and connecting to the new address replaces the old one. The `devices` option keeps working.
+- **What can be installed.** `adb_install` without a path lists the APKs and bundles under `/media` and `/share`, newest first.
+- `Authorization: Bearer <token>` on `/mcp` as a second way in, for clients that send headers.
+- An empty `token` option: the app generates a token, writes it into the option and shows the connector path once in the log. Clearing the option and restarting gives a new token and a new connector URL.
+- A request with an unsupported `MCP-Protocol-Version` header gets 400; `initialize` is not checked.
+
+### Changed
+- The `token` option is empty by default. A token of 1.x left at `changeme` is replaced with a generated one on the first start, with a warning: the connector URL changes. A token shorter than 32 characters, or with characters other than `A-Z a-z 0-9 . _ ~ -`, keeps working, with a warning on every start.
+- `allow_shell` is off for new installations. An installed app keeps the value it has.
+- Snapshots belong to the device, not to the connection: one device over USB, `ip:5555` and wireless debugging shares one snapshot. Snapshots taken by 1.x are still found.
+- A refusal of a switched-off feature names the option to turn on in the app.
+- Tool descriptions say when to use a tool rather than its neighbour.
+- `serverInfo.name` is `brickproof-adb`.
+- The app reads the host's network information from the Supervisor (`hassio_api`), for the device search.
+
+### Fixed
+- `adb_ui_dump` no longer leaves dump files on the device after a timeout.
+- `adb_text` types quotes, backslashes and shell characters as they are; 1.x put a stray backslash before `'`, `&`, `;` and others.
+- `adb_text` with non-Latin text checks that ADBKeyBoard really became the input method, before and after typing; 1.x reported the text as typed while a connected Google TV remote (for example the Android TV Remote integration) held the keyboard and nothing arrived.
+- `adb_text` no longer says "Typed" when no on-screen keyboard is shown: the text is still sent, and the answer says it may have gone nowhere.
+- `adb_find_and_tap` on a TV box picks the DPAD axis by where the target lies, not by the centres alone, and tries the other axis once before it gives up.
+- `adb_ui_dump` tries once more after "null root node".
+- `adb_app` and `adb_uninstall` count a change by the package list read afterwards, not by what `pm` prints: some firmware answers `pm disable-user` with a warning and does not always apply it, and 1.x recorded it as applied either way.
+
 ## 1.4.0 — 2026-09-30
 
 `adb_install` reports before it installs, and every tool tells the client how careful to be.

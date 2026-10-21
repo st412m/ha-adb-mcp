@@ -1,13 +1,17 @@
 name: "ADB MCP Server"
-description: "MCP server for controlling Android devices over network ADB"
-version: "1.4.0"
+description: "MCP server for controlling Android devices over ADB, with guard rails"
+version: "2.0.0"
 slug: adb_mcp
+url: "https://github.com/st412m/ha-adb-mcp"
 init: false
 arch:
   - amd64
   - aarch64
 startup: services
 boot: auto
+# Read-only access to /network/info (the default role allows /.+/info): the
+# home subnets the device search checks for TV boxes.
+hassio_api: true
 ports:
   3200/tcp: 3200
   5037/tcp: null
@@ -16,13 +20,13 @@ map:
   - share:rw
 options:
   log_requests: false
-  token: "changeme"
-  allow_shell: true
+  token: ""
+  allow_shell: false
   allow_uninstall: false
   devices: []
 schema:
   log_requests: bool
-  token: str
+  token: str?
   allow_shell: bool
   allow_uninstall: bool
   devices:

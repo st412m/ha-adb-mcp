@@ -1,13 +1,7 @@
 CLAUDE.md
-__pycache__/
-*.py[cod]
-.venv/
-venv/
 .env
 *.log
 .DS_Store
 
-# local working notes: specs, prompts, acceptance scratch
-*-spec.md
-PROMPT-*.md
-.claude-scratch/
+# npm pack tarballs for Dockerfile.local
+*.tgz

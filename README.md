@@ -1,144 +1,69 @@
-# ADB MCP Server — Home Assistant App (Add-on)
+# ADB MCP Server — Home Assistant App
 
-MCP (Model Context Protocol) server for controlling Android devices over **network ADB**, packaged as a Home Assistant app. It lets AI assistants — claude.ai custom connectors, Claude Desktop and other MCP clients — see and control Android TVs, Fire TVs, phones, tablets and watches on your LAN: run shell commands, take screenshots, inspect and tap the UI, type text including Unicode, install apps, transfer files and read logcat.
+A Home Assistant app that runs [brickproof-adb](https://github.com/st412m/brickproof-adb) on your Home Assistant server: Claude and other AI clients look after your Android devices — TV boxes first, phones and tablets too — through the [Model Context Protocol](https://modelcontextprotocol.io), without bricking them. The assistant sees the screen, taps and types, installs and manages apps, moves files and reads logs; every package change is a dry run first, packages a device cannot live without are refused, and everything applied can be rolled back in one call.
 
-Transport is MCP Streamable HTTP (`POST /mcp`, plain JSON responses, immune to SSE buffering in CDNs and tunnels). Authentication is a secret path prefix, `/private_<token>`, the same pattern as [ha-filesystem-mcp](https://github.com/st412m/ha-filesystem-mcp).
-
-Home Assistant ships its own MCP Server integration, which does a different job: it exposes the HA conversation agent and the intents an assistant already understands. It gives no shell, no screen and no package manager. This app works below the level where entities exist and talks to Android over ADB directly. If what you want is an entity, use the official integration; if what you want is a terminal and a screen, use this.
+Home Assistant's built-in MCP Server integration exposes entities and Assist. This app talks to Android over ADB directly, below the level where entities exist, and the two work side by side.
 
 ## Requirements
 
-| Requirement | Detail |
+| | |
 |---|---|
-| Home Assistant | a Supervisor-managed install (HAOS or Supervised) |
-| Architectures | `amd64`, `aarch64` |
-| Device side | Android with ADB over the network reachable from the HA host |
-| Ports | `3200/tcp` for the MCP endpoint; `5037/tcp` optional, for sharing the adb daemon |
+| Home Assistant | OS or Supervised — anything that runs apps through Supervisor |
+| Architecture | amd64, aarch64 (Raspberry Pi 4/5) |
+| Network | port 3200/tcp; for claude.ai, a public HTTPS address in front of it |
+| Devices | Android with network debugging, reachable from the Home Assistant host |
 
 ## Installation
 
-Home Assistant renamed **add-ons** to **apps**; on an older core the two menus below are called *Add-ons* and *Add-on Store*.
+From Home Assistant 2026.2 the menus say *Apps* and *App Store*; older versions say *Add-ons* and *Add-on Store*.
 
 **1. Add this repository**
 
 [![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fst412m%2Fha-adb-mcp)
 
-By hand: **Settings → Apps → App Store → ⋮ → Repositories → + Add**, paste `https://github.com/st412m/ha-adb-mcp`, select **Add**. If the badge opens the App Store without a dialog, use the manual path ([my.home-assistant.io#698](https://github.com/home-assistant/my.home-assistant.io/issues/698)).
+Or by hand: **Settings → Apps → App Store → ⋮ → Repositories → + Add**, paste `https://github.com/st412m/ha-adb-mcp`, select **Add**.
 
-**2. Install and configure**
+*If the badge opens the App Store but no dialog appears, use the manual path.*
 
-In the **ADB MCP Server** card: **Install**, set a long random `token` in Configuration, then **Start**.
+**2. Install and start**
 
-**3. Enable ADB on the devices**
+Find **ADB MCP Server** in the store, select **Install**, leave `token` empty and select **Start**. On the first start the app generates a token, writes it into the `token` field and shows the connector path once in the log.
 
-- Fire TV / Android TV: Settings → Developer Options → ADB Debugging → ON. Network ADB listens on port 5555.
-- Phones and tablets on Android 10 or older: enable USB debugging, connect over USB once, run `adb tcpip 5555`. This resets on reboot.
-- Phones and tablets on Android 11+: Wireless debugging → "Pair device with pairing code" → call `adb_pair` with the shown `ip:port` and 6-digit code, keeping the dialog open → `adb_connect` to the `ip:port` from the **main** Wireless debugging screen.
+**3. Find your TV**
 
-**4. Auto-connect stable devices at startup**
-
-```yaml
-token: "your-long-random-token"
-devices:
-  - "192.0.2.50"          # port 5555 implied
-  - "192.0.2.51:5555"
-allow_shell: true
-allow_uninstall: false
-log_requests: false
-```
-
-**5. Accept the debugging prompt**
-
-On first connection, accept the **"Allow USB debugging?"** dialog on each device and check "Always allow". ADB keys persist in `/data/.android` across app restarts and updates.
+Turn on network debugging on the TV box, connect your assistant (below) and say "find my TV". Confirm the prompt to allow debugging on the TV screen, with "Always allow" checked.
 
 ## Configuration
 
 | Option | Default | Description |
 |---|---|---|
-| `token` | `changeme` | Secret path token. **Change it.** |
-| `devices` | `[]` | `ip` or `ip:port` entries auto-connected at startup |
-| `allow_shell` | `true` | `false` disables the raw `adb_shell` tool; internal plumbing keeps working |
-| `allow_uninstall` | `false` | `true` unlocks `adb_app mode=uninstall` |
-| `log_requests` | `false` | HTTP access log in the proxy and a per-tool-call log in the server |
+| `token` | empty | Empty: the app generates a token and saves it here. Clear it and restart for a new one. |
+| `devices` | `[]` | Devices connected at start, `ip` or `ip:port`. Usually not needed: the assistant finds and remembers devices. |
+| `allow_shell` | `false` | Lets the assistant run any command on a device, past every guard rail. |
+| `allow_uninstall` | `false` | Lets the assistant uninstall apps instead of only disabling them. |
+| `log_requests` | `false` | Log one line per request and per tool call (secrets masked) for debugging. |
 
-Longer notes, including what stays available with `allow_shell: false` and how arguments are masked in the log, are in [docs/configuration.md](docs/configuration.md).
+## Connecting
 
-## Connecting claude.ai
+- **claude.ai and the Claude apps:** `https://<your-host>/private_<token>/mcp` as a custom connector (**Settings → Connectors → Add custom connector**). claude.ai connects from the internet, so port 3200 must be reachable through HTTPS: a tunnel or a reverse proxy.
+- **Claude Code, Cursor and other clients:** `http://<ha-host>:3200/mcp` with the header `Authorization: Bearer <token>`.
 
-Expose port 3200 through a reverse proxy (Caddy, nginx, Cloudflare Tunnel), then add a custom connector pointing at:
+The token is a password: anyone who has it controls your connected devices.
 
-```
-https://your-domain/private_<token>/mcp
-```
+## Documentation
 
-## Tools
-
-18 tools. Full semantics, guard rails, refusal rules and per-tool timeouts are in [docs/tools.md](docs/tools.md).
-
-**Session**
-
-- `adb_devices` — list connected devices with serial, state and description
-- `adb_connect` — connect a network device, `ip` or `ip:port`
-- `adb_disconnect` — drop one host, or every transport
-- `adb_pair` — pair an Android 11+ device over Wireless Debugging
-
-**Shell and logs**
-
-- `adb_shell` — run any shell command, return stdout
-- `adb_logcat` — non-blocking log dump, filterspec or substring, filtered on-device
-
-**Screen and input**
-
-- `adb_screenshot` — JPEG screenshot plus a line giving the screen size, image size and scale
-- `adb_ui_dump` — compact UI hierarchy with tap coordinates
-- `adb_tap` — tap a coordinate, optionally in screenshot coordinates, with optional `verify`
-- `adb_swipe` — swipe between two points; same point plus a long duration is a long-press
-- `adb_key` — send a keyevent by name or numeric code
-- `adb_text` — type into the focused field; non-ASCII goes through ADBKeyBoard
-- `adb_find_and_tap` — find an element by label and activate it, tapping or walking the focus
-
-**Apps and files**
-
-- `adb_install` — install one `.apk`, a split set, or one `.apks`/`.xapk`/`.apkm` bundle; by default it only reports, `dry_run=false` installs
-- `adb_uninstall` — uninstall by package name
-- `adb_app` — package operations with guard rails: list, launch, stop, clear, disable, uninstall, back up, restore
-- `adb_push` — copy a file from `/media` or `/share` to the device
-- `adb_pull` — copy a file from the device to `/media` or `/share`
-
-## Limitations
-
-- The tool list is cached per chat. After updating the app, an already-open chat keeps the old tool schemas; start a new chat to see changed tools or parameters.
-- A gateway timeout of roughly 60 s applies per tool call. Long-running shell commands are cut off by the connector, not by the app. Background them on-device and poll.
-- `aarch64` is build-verified, not device-verified: the image builds and starts and the screenshot smokes pass, but the ADB tools themselves have not been exercised on that architecture.
-- Screenshots wake devices. `screencap` on a sleeping Android TV wakes it, and HDMI-CEC will switch on the attached television.
-- One ADB session per device. Android's `adbd` does not tolerate two independent TCP clients; to run the `androidtv` integration alongside this app, route it through this app's adb server — see [docs/coexistence-androidtv.md](docs/coexistence-androidtv.md).
-
-## Troubleshooting
-
-`INSTALL_FAILED_VERIFICATION_FAILURE` — the on-device verifier rejects ADB installs:
-
-```
-adb_shell settings put global verifier_verify_adb_installs 0
-```
-
-`device offline` / `device not found` — the TCP session died: `adb_disconnect` that host, then `adb_connect` again. On Android 11+ wireless debugging the port changes after every reboot.
-
-A black screenshot — read the warning under the image. `screen: Asleep` means the device is asleep, so `adb_key WAKEUP` first; `FLAG_SECURE` means the system is hiding the content.
-
-Everything else is in [docs/troubleshooting.md](docs/troubleshooting.md).
-
-## Security
-
-- ADB is not a sandbox. `adb_uninstall` removes app data, and disabling system packages can leave a device unbootable. Start with `allow_shell: false`, and keep a way to recover each device.
-- The token in the URL path is the only auth layer. Use a long random value and serve it over HTTPS.
-- `adb_shell` is full device shell access. Disable it if you only need screenshots and UI control.
-- `adb_push`, `adb_pull` and `adb_install` are restricted to `/media` and `/share` on the HA side.
-- `adb_app` writes APK backups and its rollback snapshot under `store`, default `/media/adb-mcp`. Those APKs are readable by anything else with access to `/media`.
-- Never expose port 5037 beyond your LAN — the adb server has no auth at all.
-- With `log_requests: true`, `adb_text` input and `adb_pair` codes are masked in the log and in error text; `adb_shell.command` is not, since it has no fixed shape to mask. Type secrets through `adb_text`.
-
-## Links
-
-- [docs/](docs/) — [tools](docs/tools.md), [configuration](docs/configuration.md), [troubleshooting](docs/troubleshooting.md), [coexistence with androidtv](docs/coexistence-androidtv.md), [internals](docs/internals.md)
+- [App documentation](adb_mcp/DOCS.md) — first run, options, the token, connecting, upgrading from 1.x, the Android TV integration
+- [brickproof-adb documentation](https://github.com/st412m/brickproof-adb/tree/main/docs) — tools, safety, screen and input, security, troubleshooting
+- [Coexistence with the androidtv integration](docs/coexistence-androidtv.md)
 - [Changelog](adb_mcp/CHANGELOG.md)
-- [License](LICENSE) — MIT
+
+## Reporting problems
+
+- Installing or updating the app, its options, the token field: [issues of this repository](https://github.com/st412m/ha-adb-mcp/issues).
+- The tools, the guard rails, screenshots, the device search: [brickproof-adb issues](https://github.com/st412m/brickproof-adb/issues).
+
+If unsure, open it here.
+
+## License
+
+[MIT](LICENSE)
