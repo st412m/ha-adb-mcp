@@ -3,7 +3,7 @@
 # (its dependencies still come from npm).
 #
 # 1. In the brickproof-adb repository: npm pack, then put
-#    brickproof-adb-1.0.0.tgz next to this file.
+#    brickproof-adb-1.1.0.tgz next to this file.
 # 2. Copy this folder to the Home Assistant /addons share under another name,
 #    change name and slug in that copy's config.yaml, and replace its
 #    Dockerfile with this file (the Supervisor builds Dockerfile.<arch> or
@@ -15,14 +15,14 @@ FROM ghcr.io/home-assistant/base:3.24-2026.08.0
 ARG BUILD_VERSION=0.0.0-dev
 ENV APP_VERSION=${BUILD_VERSION}
 
-COPY brickproof-adb-1.0.0.tgz /tmp/
+COPY brickproof-adb-1.1.0.tgz /tmp/
 RUN apk add --no-cache nodejs npm android-tools jq \
     && mkdir -p /opt/brickproof-adb \
     && cd /opt/brickproof-adb \
-    && npm install --ignore-scripts --omit=optional --no-package-lock --no-save /tmp/brickproof-adb-1.0.0.tgz \
+    && npm install --ignore-scripts --omit=optional --no-package-lock --no-save /tmp/brickproof-adb-1.1.0.tgz \
     && ln -s /opt/brickproof-adb/node_modules/.bin/brickproof-adb /usr/local/bin/brickproof-adb \
     && npm cache clean --force \
-    && rm /tmp/brickproof-adb-1.0.0.tgz \
+    && rm /tmp/brickproof-adb-1.1.0.tgz \
     && apk del npm \
     && BRICKPROOF_STATE_DIR=/tmp/brickproof-check brickproof-adb check --offline \
     && rm -rf /tmp/brickproof-check

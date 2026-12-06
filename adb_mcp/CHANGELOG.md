@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.1 — 2026-12-06
+
+TVs come back by themselves after a restart or a power cut.
+
+Server: brickproof-adb 1.1.0
+
+### Changed
+- **Remembered TVs stay connected.** About once a minute the app reconnects a remembered TV, or one in the `devices` option, that dropped: after the TV, Home Assistant or the app restarted, or after a power cut. The Android Debug Bridge integration then recovers on its next retry by itself; it no longer needs a reload or an `adb_connect` first.
+- **A TV that asks to allow debugging is asked once.** When a TV shows the prompt to allow debugging, the app stops trying it until you confirm the prompt on the screen; `adb_devices` shows it as paused. `adb_disconnect` without an address also stops the reconnecting until `adb_connect` or a restart of the app.
+- **Request size limit.** A request to the server larger than 1 MiB is refused with 413; no tool needs more.
+- **Privacy policy.** brickproof-adb now has one: [PRIVACY.md](https://github.com/st412m/brickproof-adb/blob/main/PRIVACY.md). Nothing is collected; tool results go only to the AI client you connected.
+
 ## 2.0.0 — 2026-10-21
 
 The server is now [brickproof-adb](https://github.com/st412m/brickproof-adb), a separate package this app installs. The connector path `/private_<token>/mcp`, port 3200, the 18 tool names, the options and the snapshots in `/media/adb-mcp` stay as they were.

@@ -1,6 +1,6 @@
 name: "ADB MCP Server"
 description: "MCP server for controlling Android devices over ADB, with guard rails"
-version: "2.0.0"
+version: "2.0.1"
 slug: adb_mcp
 url: "https://github.com/st412m/ha-adb-mcp"
 init: false

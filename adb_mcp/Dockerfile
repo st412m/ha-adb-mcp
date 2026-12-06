@@ -15,7 +15,7 @@ ENV APP_VERSION=${BUILD_VERSION}
 RUN apk add --no-cache nodejs npm android-tools jq \
     && mkdir -p /opt/brickproof-adb \
     && cd /opt/brickproof-adb \
-    && npm install --ignore-scripts --omit=optional --no-package-lock --no-save brickproof-adb@1.0.0 \
+    && npm install --ignore-scripts --omit=optional --no-package-lock --no-save brickproof-adb@1.1.0 \
     && ln -s /opt/brickproof-adb/node_modules/.bin/brickproof-adb /usr/local/bin/brickproof-adb \
     && npm cache clean --force \
     && apk del npm \

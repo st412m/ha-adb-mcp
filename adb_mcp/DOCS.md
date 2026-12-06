@@ -8,6 +8,8 @@ Runs [brickproof-adb](https://github.com/st412m/brickproof-adb), an MCP server t
 2. Start the app and connect your assistant (below).
 3. Tell the assistant "find my TV". It searches the Home Assistant host's networks and suggests what to connect; confirm the prompt to allow debugging on the TV screen, with "Always allow" checked. The device is remembered and connected again after every restart and update.
 
+While the app runs, it also keeps remembered devices connected: about once a minute it reconnects one that dropped, for example after the TV restarted or lost power, and the entity of the Android TV integration comes back by itself on the integration's next retry, without a reload. A TV that shows the prompt to allow debugging is asked once and then left alone until you confirm the prompt on its screen. Ask the assistant for `adb_devices` to see which remembered devices are not connected: a paused one is marked `(paused: unauthorized)`, or `(paused: adb_disconnect)` after `adb_disconnect`.
+
 The search finds TV boxes on port 5555. Phones over Wi-Fi (Wireless debugging) are not found from inside Home Assistant: give the assistant the address and pairing code shown on the phone.
 
 ## Options
