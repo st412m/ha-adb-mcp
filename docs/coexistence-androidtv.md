@@ -23,7 +23,7 @@ The integration and this MCP server then share one adb daemon and one device ses
 
 After the TV restarts, loses power or drops off the network, and after a restart of Home Assistant or the add-on, the add-on reconnects the TV within about a minute of it being back on the network. The integration retries on its own schedule and recovers without a reload: observed about 10 s when its entry was still loaded, about 2 minutes when the entry was waiting to retry its setup.
 
-If the entity stays unavailable, ask the assistant for `adb_devices`: a TV listed as not connected and marked paused, or one that does not come back, is connected by `adb_connect`; a TV with a new address is found by `adb_devices discover=true` first. If the entity is still unavailable after that, reload the integration entry.
+If the entity stays unavailable, ask the assistant for `adb_devices`: a paused TV is marked even while adb still lists it. `adb_connect` retries a refused connection so you can approve debugging on the TV; only an approved connection ends that pause. Find a TV with a new address with `adb_devices discover=true` first. If the entity is still unavailable after that, reload the integration entry.
 
 ## Security
 

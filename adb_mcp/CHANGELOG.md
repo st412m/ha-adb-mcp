@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.0.2 — 2026-12-21
+
+Server: brickproof-adb 1.2.0
+
+### Added
+- **Claude connects with the current protocol.** MCP 2026-07-28 works without a refused first request; older clients keep working.
+
+### Removed
+- **`adb_uninstall`.** It removed an app at once even with `allow_uninstall` off, without a preview, a backup or the safety checks. Use `adb_app action=uninstall`, which has all of them; the old name now only says so. Keeping the app's data and removing it for all users are no longer offered.
+
+### Fixed
+- **A TV waiting for debugging approval is shown as paused.** `adb_devices` marks it even while adb still lists it. Ask for `adb_connect` to bring the approval prompt back; a successful connection ends the pause.
+- **Protected apps cannot have their data cleared through `adb_app`.** Clearing data now refuses protected apps and warns that wiped data cannot be restored.
+- **An unclear dry-run value keeps the preview.** It no longer applies changes by accident; stop and backup still run immediately by default, but preview unclear values when supplied.
+- **The uninstall dialog respects the removal option.** Launching that dialog through `adb_app` now needs `allow_uninstall`, just like removing an app directly.
+- **Pulling files protects the app's own folders.** `adb_pull` refuses to overwrite settings, state and snapshots, including through a whole-folder copy; use a full unprotected file name or a separate folder.
+- Missing apps, failed clears, incomplete app lists and unavailable safety checks are reported more clearly; backup and network overrides need an explicit true, and a failed snapshot save stops later removal batches with manual recovery advice.
+
+Options are unchanged.
+
 ## 2.0.1 — 2026-12-06
 
 TVs come back by themselves after a restart or a power cut.

@@ -1,6 +1,6 @@
 # ADB MCP Server — Home Assistant App
 
-A Home Assistant app that runs [brickproof-adb](https://github.com/st412m/brickproof-adb) on your Home Assistant server: Claude and other AI clients look after your Android devices — TV boxes first, phones and tablets too — through the [Model Context Protocol](https://modelcontextprotocol.io), without bricking them. The assistant sees the screen, taps and types, installs and manages apps, moves files and reads logs; every package change is a dry run first, packages a device cannot live without are refused, and everything applied can be rolled back in one call.
+A Home Assistant app that runs [brickproof-adb](https://github.com/st412m/brickproof-adb) on your Home Assistant server: Claude and other AI clients look after your Android devices — TV boxes first, phones and tablets too — through the [Model Context Protocol](https://modelcontextprotocol.io), without bricking them. The assistant sees the screen, taps and types, installs and manages apps, moves files and reads logs. Installing, disabling, uninstalling and wiping data are a dry run by default; the packages a device reports as essential cannot be disabled, uninstalled or wiped with `adb_app`; and what was disabled or uninstalled can be brought back as long as the snapshot and the APK backup are there. Wiped data cannot be brought back.
 
 Home Assistant's built-in MCP Server integration exposes entities and Assist. This app talks to Android over ADB directly, below the level where entities exist, and the two work side by side.
 
@@ -40,8 +40,8 @@ Turn on network debugging on the TV box, connect your assistant (below) and say 
 | `token` | empty | Empty: the app generates a token and saves it here. Clear it and restart for a new one. |
 | `devices` | `[]` | Devices connected at start, `ip` or `ip:port`. Usually not needed: the assistant finds and remembers devices. |
 | `allow_shell` | `false` | Lets the assistant run any command on a device, past every guard rail. |
-| `allow_uninstall` | `false` | Lets the assistant uninstall apps instead of only disabling them. |
-| `log_requests` | `false` | Log one line per request and per tool call (secrets masked) for debugging. |
+| `allow_uninstall` | `false` | Allows package removal and uninstall-dialog intents through `adb_app`; other safety checks still apply to removal. |
+| `log_requests` | `false` | Log requests and tool calls for debugging; see the security documentation for masking limits. |
 
 ## Connecting
 
